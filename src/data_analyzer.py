@@ -3,19 +3,19 @@ data_analyzer.py
 -----------------
 Lets the user ask natural-language questions about CSV/Excel data.
 Uses a LangChain pandas DataFrame agent (LLM writes & runs pandas code
-under the hood) to compute the answer.
+under the hood) to compute the answer, powered by Google Gemini.
 """
 
 from typing import Dict, Optional
 
 import pandas as pd
-from langchain_openai import ChatOpenAI
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_experimental.agents.agent_toolkits.pandas.base import (
     create_pandas_dataframe_agent,
 )
 from langchain.agents.agent_types import AgentType
 
-from src.config import OPENAI_API_KEY, OPENAI_CHAT_MODEL, LLM_TEMPERATURE
+from src.config import GEMINI_API_KEY, GEMINI_CHAT_MODEL, LLM_TEMPERATURE
 
 
 class DataAnalyzer:
@@ -55,16 +55,19 @@ class DataAnalyzer:
         if df is None:
             return "No CSV/Excel data has been uploaded yet."
 
-        llm = ChatOpenAI(
-            model=OPENAI_CHAT_MODEL,
+        llm = ChatGoogleGenerativeAI(
+            model=GEMINI_CHAT_MODEL,
             temperature=LLM_TEMPERATURE,
-            api_key=OPENAI_API_KEY,
+            google_api_key=GEMINI_API_KEY,
         )
 
+        # Gemini does not support the OpenAI-style "functions" agent, so we
+        # use the standard ReAct (zero-shot) agent type instead, which works
+        # with any chat model via plain text tool-calling.
         agent = create_pandas_dataframe_agent(
             llm,
             df,
-            agent_type=AgentType.OPENAI_FUNCTIONS,
+            agent_type=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
             verbose=False,
             allow_dangerous_code=True,
             handle_parsing_errors=True,

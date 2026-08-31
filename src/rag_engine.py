@@ -3,6 +3,10 @@ rag_engine.py
 -------------
 Builds and queries a Retrieval-Augmented Generation (RAG) pipeline using
 LangChain + ChromaDB for PDF / DOCX documents.
+
+- Embeddings: local, free Sentence-Transformers model (no API key, runs
+  on-device).
+- Chat / generation: Google Gemini via langchain-google-genai.
 """
 
 import uuid
@@ -10,15 +14,16 @@ from typing import List, Optional
 
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_openai import OpenAIEmbeddings, ChatOpenAI
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_chroma import Chroma
 from langchain.chains import ConversationalRetrievalChain
 from langchain.memory import ConversationBufferMemory
 
 from src.config import (
-    OPENAI_API_KEY,
-    OPENAI_CHAT_MODEL,
-    OPENAI_EMBEDDING_MODEL,
+    GEMINI_API_KEY,
+    GEMINI_CHAT_MODEL,
+    EMBEDDING_MODEL,
     LLM_TEMPERATURE,
     CHUNK_SIZE,
     CHUNK_OVERLAP,
@@ -35,10 +40,8 @@ class RAGEngine:
 
     def __init__(self, collection_name: Optional[str] = None):
         self.collection_name = collection_name or f"session_{uuid.uuid4().hex[:8]}"
-        self.embeddings = OpenAIEmbeddings(
-            model=OPENAI_EMBEDDING_MODEL,
-            api_key=OPENAI_API_KEY,
-        )
+        # Local, free embeddings - downloaded once and cached, no API key needed.
+        self.embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
         self.vectorstore: Optional[Chroma] = None
         self.chain: Optional[ConversationalRetrievalChain] = None
         self.memory = ConversationBufferMemory(
@@ -49,10 +52,10 @@ class RAGEngine:
         self.indexed_files: List[str] = []
 
     def _build_chain(self):
-        llm = ChatOpenAI(
-            model=OPENAI_CHAT_MODEL,
+        llm = ChatGoogleGenerativeAI(
+            model=GEMINI_CHAT_MODEL,
             temperature=LLM_TEMPERATURE,
-            api_key=OPENAI_API_KEY,
+            google_api_key=GEMINI_API_KEY,
         )
         retriever = self.vectorstore.as_retriever(
             search_kwargs={"k": RETRIEVER_TOP_K}

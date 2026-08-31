@@ -100,8 +100,8 @@ with st.sidebar:
 
     if not is_configured():
         st.error(
-            "No OpenAI API key found.\n\n"
-            "Add `OPENAI_API_KEY` to your `.env` file (local) "
+            "No Gemini API key found.\n\n"
+            "Add `GEMINI_API_KEY` to your `.env` file (local) "
             "or to Streamlit secrets (cloud deployment)."
         )
 
@@ -206,7 +206,7 @@ prompt = st.chat_input("Type a message...")
 
 if prompt:
     if not is_configured():
-        st.error("Please configure your OpenAI API key before chatting.")
+        st.error("Please configure your Gemini API key before chatting.")
         st.stop()
 
     add_message("user", prompt)

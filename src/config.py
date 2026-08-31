@@ -47,9 +47,12 @@ def _get_secret(key: str, default: str = "") -> str:
 # ------------------------------------------------------------------
 # API key & model configuration
 # ------------------------------------------------------------------
-OPENAI_API_KEY = _get_secret("OPENAI_API_KEY", "")
-OPENAI_CHAT_MODEL = _get_secret("OPENAI_CHAT_MODEL", "gpt-4o-mini")
-OPENAI_EMBEDDING_MODEL = _get_secret("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")
+GEMINI_API_KEY = _get_secret("GEMINI_API_KEY", "")
+GEMINI_CHAT_MODEL = _get_secret("GEMINI_CHAT_MODEL", "gemini-1.5-flash")
+
+# Local, free embedding model (runs on-device via sentence-transformers,
+# no API key or external calls required).
+EMBEDDING_MODEL = _get_secret("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
 
 try:
     LLM_TEMPERATURE = float(_get_secret("LLM_TEMPERATURE", "0.2"))
@@ -70,5 +73,5 @@ ALL_EXTENSIONS = RAG_EXTENSIONS | TABULAR_EXTENSIONS
 
 
 def is_configured() -> bool:
-    """Returns True if an OpenAI API key has been supplied."""
-    return bool(OPENAI_API_KEY and OPENAI_API_KEY.strip())
+    """Returns True if a Gemini API key has been supplied."""
+    return bool(GEMINI_API_KEY and GEMINI_API_KEY.strip())
